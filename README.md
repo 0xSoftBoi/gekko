@@ -31,6 +31,25 @@ The architecture is inspired by the durable, model-agnostic harness direction of
 
 There is deliberately no wallet, swap, brokerage, or money-moving implementation in this first slice. Those become adapters behind the authority boundary, never powers granted directly to a model.
 
+## Mobile
+
+`apps/mobile` is the first Gekko client: a single conversation surface with no model picker, token balance, or crypto-native navigation. On compatible Apple devices it calls Apple's Foundation Models framework through a tiny Expo native module, while the TypeScript harness remains responsible for capability validation and authority.
+
+The native adapter uses guided generation to normalize the on-device model into Gekko's provider-neutral turn format. Financial tools still execute in `@gekko/core`; the native model only requests them. The first `financial_snapshot` capability is intentionally read-only and reports `not_connected` until real account connectors are wired in, preventing the model from inventing personal balances.
+
+Apple model availability is checked at runtime. The app does not silently send a prompt to a cloud provider when the on-device model is unavailable.
+
+Because the Foundation Models bridge is custom native code, use an iOS development build rather than Expo Go:
+
+```bash
+npm install
+cd apps/mobile
+npx expo prebuild
+npx expo run:ios --device
+```
+
+See Apple's [Foundation Models framework](https://developer.apple.com/documentation/foundationmodels) and Expo's [native module guide](https://docs.expo.dev/modules/get-started/) for the underlying platform APIs.
+
 ## Development
 
 Requires Node.js 24+.
