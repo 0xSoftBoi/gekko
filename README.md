@@ -1,0 +1,2 @@
+# gekko
+Greed is good 
